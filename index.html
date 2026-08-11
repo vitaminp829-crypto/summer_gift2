@@ -5,95 +5,71 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Summer Gift Overlay</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: transparent !important;
-  }
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-  }
-  .viewport {
-    width: 100%;
-    overflow: hidden;
-    background: transparent;
-  }
-  .track {
-    display: flex;
-    width: max-content;
-    will-change: transform;
-  }
-  .group {
-    display: flex;
-    align-items: center;
-    flex: none;
-    gap: 44px;
-    padding-right: 44px;
-  }
-  .gift {
-    display: block;
-    height: 210px;
-    width: auto;
-    flex: none;
-    object-fit: contain;
-  }
+:root{
+  --loop-seconds: 90s;   /* 4枚1セットが流れる速さ。小さくすると速い */
+  --gift-height: 210px;
+  --gap: 48px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:transparent !important;
+}
+body{
+  display:flex;
+  align-items:center;
+}
+.viewport{
+  width:100%;
+  overflow:hidden;
+  background:transparent !important;
+}
+.track{
+  display:flex;
+  width:max-content;
+  will-change:transform;
+  animation:scroll var(--loop-seconds) linear infinite;
+}
+.group{
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:var(--gap);
+  padding-right:var(--gap);
+}
+.gift{
+  display:block;
+  flex:none;
+  width:auto;
+  height:var(--gift-height);
+  object-fit:contain;
+  background:transparent !important;
+}
+@keyframes scroll{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
+}
 </style>
 </head>
 <body>
-  <div class="viewport">
-    <div class="track" id="track">
-      <div class="group" id="group">
-        <img class="gift" src="gift1.png" alt="">
-        <img class="gift" src="gift2.png" alt="">
-        <img class="gift" src="gift3.png" alt="">
-        <img class="gift" src="gift4.png" alt="">
-      </div>
+<div class="viewport">
+  <div class="track">
+    <div class="group">
+      <img class="gift" src="gift1.png" alt="">
+      <img class="gift" src="gift2.png" alt="">
+      <img class="gift" src="gift3.png" alt="">
+      <img class="gift" src="gift4.png" alt="">
+    </div>
+    <div class="group" aria-hidden="true">
+      <img class="gift" src="gift1.png" alt="">
+      <img class="gift" src="gift2.png" alt="">
+      <img class="gift" src="gift3.png" alt="">
+      <img class="gift" src="gift4.png" alt="">
     </div>
   </div>
-
-<script>
-(() => {
-  const LOOP_SECONDS = 120; // 4枚1セットが1周する時間。大きいほど遅い
-  const track = document.getElementById('track');
-  const group = document.getElementById('group');
-
-  // 継ぎ目が見えないように同じ4枚セットを十分な数だけ複製
-  for (let i = 0; i < 5; i++) {
-    const clone = group.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.setAttribute('aria-hidden', 'true');
-    track.appendChild(clone);
-  }
-
-  let offset = 0;
-  let last = performance.now();
-
-  function frame(now) {
-    const width = group.getBoundingClientRect().width;
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-
-    if (width > 0) {
-      const pxPerSecond = width / LOOP_SECONDS;
-      offset += pxPerSecond * dt;
-
-      if (offset >= width) {
-        offset -= width;
-      }
-
-      track.style.transform = `translate3d(${-offset}px,0,0)`;
-    }
-
-    requestAnimationFrame(frame);
-  }
-
-  requestAnimationFrame(frame);
-})();
-</script>
+</div>
 </body>
 </html>
